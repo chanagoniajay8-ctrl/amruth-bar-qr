@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redirecting...</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f0f12;
+      color: #f5f1e8;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+    }
+    .box {
+      text-align: center;
+      padding: 24px;
+      border: 1px solid #d4af37;
+      border-radius: 12px;
+      background: #18181b;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Redirecting...</h2>
+    <p>If this page does not refresh automatically, use the home page.</p>
+  </div>
+  <script>
+    (function () {
+      const path = window.location.pathname;
+      const cleaned = path.replace(/\/+$/, '');
+      const lastSegment = cleaned.split('/').filter(Boolean).pop() || '';
+      const routeMap = {
+        dashboard: 'dashboard.html',
+        admin: 'admin.html',
+        'qr-generator': 'qr-generator.html'
+      };
+
+      const target = routeMap[lastSegment];
+      if (target) {
+        const url = `${window.location.origin}${cleaned.replace(/\/${lastSegment}$/, '')}/${target}${window.location.search}${window.location.hash}`;
+        window.location.replace(url);
+      } else {
+        window.location.replace('./index.html');
+      }
+    })();
+  </script>
+</body>
+</html>

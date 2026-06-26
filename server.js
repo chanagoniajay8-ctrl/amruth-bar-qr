@@ -341,7 +341,18 @@ const server = http.createServer(async (req, res) => {
 
   // Clean path to prevent directory traversal
   let safePath = path.normalize(pathname).replace(/^(\.\.[\/\\])+/, '');
-  if (safePath === '/' || safePath === '\\') {
+  const routeMap = {
+    '/dashboard': '/dashboard.html',
+    '/dashboard/': '/dashboard.html',
+    '/admin': '/admin.html',
+    '/admin/': '/admin.html',
+    '/qr-generator': '/qr-generator.html',
+    '/qr-generator/': '/qr-generator.html'
+  };
+
+  if (routeMap[safePath]) {
+    safePath = routeMap[safePath];
+  } else if (safePath === '/' || safePath === '\\') {
     safePath = '/index.html';
   }
 

@@ -15,12 +15,14 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(loadOrders, 2000);
 });
 
-// Load orders from backend server API
+// Load orders from local JSON first, then fall back to the backend API
 function loadOrders() {
-  fetch('/api/orders')
-    .then(res => res.json())
+  fetch('./orders.json', { cache: 'no-store' })
+    .then(res => {
+      if (!res.ok) throw new Error('Local orders file unavailable');
+      return res.json();
+    })
     .then(serverOrders => {
-      // Check if there's any new pending order that we don't have yet
       const hasNewPending = serverOrders.some(newOrder => {
         return newOrder.status === 'pending' && !orders.some(o => o.id === newOrder.id);
       });
@@ -33,7 +35,24 @@ function loadOrders() {
         playOrderChime();
       }
     })
-    .catch(err => console.error('Failed to load orders from server:', err));
+    .catch(() => {
+      fetch('/api/orders')
+        .then(res => res.json())
+        .then(serverOrders => {
+          const hasNewPending = serverOrders.some(newOrder => {
+            return newOrder.status === 'pending' && !orders.some(o => o.id === newOrder.id);
+          });
+
+          orders = serverOrders;
+          calculateStats();
+          renderOrders();
+
+          if (hasNewPending) {
+            playOrderChime();
+          }
+        })
+        .catch(err => console.error('Failed to load orders from server:', err));
+    });
 }
 
 // 1. Web Audio API Chime Synthesizer

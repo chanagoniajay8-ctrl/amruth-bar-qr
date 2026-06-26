@@ -8,15 +8,24 @@ if (typeof showToast !== 'function') {
 }
 
 async function loadMenuData() {
-  try {
-    const res = await fetch('/api/menu');
-    if (!res.ok) throw new Error('Failed to fetch menu');
-    return await res.json();
-  } catch (e) {
-    console.error(e);
-    showToast('Could not load menu');
-    return [];
+  const menuSources = ['./menu.json', '/api/menu'];
+
+  for (const source of menuSources) {
+    try {
+      const res = await fetch(source, { cache: 'no-store' });
+      if (!res.ok) continue;
+      const data = await res.json();
+      if (Array.isArray(data)) {
+        return data;
+      }
+    } catch (e) {
+      console.warn(`Menu load failed from ${source}:`, e);
+    }
   }
+
+  console.error('Could not load menu from any source.');
+  showToast('Could not load menu');
+  return [];
 }
 
 function renderProductTable(menu) {

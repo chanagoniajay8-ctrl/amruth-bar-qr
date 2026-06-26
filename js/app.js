@@ -12,14 +12,27 @@ let selectedPaymentMethod = 'upi'; // 'upi' or 'cash'
 // Broadcast channel for cross-tab communication
 const orderChannel = new BroadcastChannel('amruth_bar_orders');
 
-// Load menu data from backend
+// Load menu data from local static file first, then fall back to the backend API
 async function loadMenuData() {
-  try {
-    const response = await fetch('/api/menu');
-    if (!response.ok) throw new Error('Network response was not ok');
-    MENU_DATA = await response.json();
-  } catch (error) {
-    console.error('Failed to load menu data:', error);
+  const menuSources = ['./menu.json', '/api/menu'];
+
+  for (const source of menuSources) {
+    try {
+      const response = await fetch(source, { cache: 'no-store' });
+      if (!response.ok) continue;
+
+      const data = await response.json();
+      if (Array.isArray(data) && data.length > 0) {
+        MENU_DATA = data;
+        return;
+      }
+    } catch (error) {
+      console.warn(`Menu load failed from ${source}:`, error);
+    }
+  }
+
+  console.error('Failed to load menu data from all sources.');
+  if (typeof showToast === 'function') {
     showToast('Unable to load menu items.');
   }
 }

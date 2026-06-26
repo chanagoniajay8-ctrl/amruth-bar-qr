@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Amruth Bar & Restaurant - Mobile Order Menu</title>
+  <meta name="description"
+    content="Premium scan-to-order dining menu for Amruth Bar & Restaurant. Browse and order beers, wines, whiskeys, cocktails, and starters directly from your table.">
+
+  <!-- SEO & Social Meta Tags -->
+  <meta property="og:title" content="Amruth Bar & Restaurant - Table Ordering">
+  <meta property="og:description" content="Scan-to-order menu. Premium drinks and bites served right to your table.">
+
+  <!-- Favicon / Styling -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header>
+      <div class="brand">
+        <h1 class="serif-title">AMRUTH</h1>
+        <span>Bar & Restaurant</span>
+      </div>
+      <div id="table-badge" class="table-badge">
+        <span>Table</span> Takeaway
+      </div>
+    </header>
+
+    <!-- Categories Scroll Panel -->
+    <div class="categories-container">
+      <div class="categories-scroll">
+        <button class="category-tab active" data-category="all">All Items</button>
+        <button class="category-tab" data-category="whiskey">Whiskeys</button>
+        <button class="category-tab" data-category="vodka">Spirits</button>
+        <button class="category-tab" data-category="beer-wine">Beers & Wines</button>
+        <button class="category-tab" data-category="cocktails">Cocktails</button>
+        <button class="category-tab" data-category="starters">Starters</button>
+      </div>
+    </div>
+
+    <!-- Search/Filter Bar -->
+    <div style="padding: 16px 20px 0 20px;">
+      <div
+        style="position: relative; background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: var(--border-radius-md); padding: 12px 16px; display: flex; align-items: center; gap: 10px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="search-input" placeholder="Search brands, food or cocktails..."
+          style="background: none; border: none; outline: none; color: var(--text-primary); width: 100%; font-size: 14px;"
+          oninput="filterSearch()">
+      </div>
+    </div>
+
+    <!-- Main Menu Area -->
+    <main id="menu-container">
+      <!-- Menu items will be rendered dynamically by app.js -->
+      <div class="empty-state">
+        <div class="empty-icon">🍷</div>
+        <p>Loading menu items...</p>
+      </div>
+    </main>
+
+    <!-- Bottom Floating Cart Bar -->
+    <div id="cart-bar" class="cart-bar" style="display: none;">
+      <div class="cart-bar-info">
+        <div class="cart-badge-container">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <div id="cart-badge" class="cart-badge">0</div>
+        </div>
+        <div class="cart-total-label">
+          <span>Subtotal</span>
+          <div id="cart-total-val" class="cart-total-val">₹0</div>
+        </div>
+      </div>
+      <button id="btn-view-cart" class="btn-view-cart">
+        View Order
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Dark Overlay / Backdrop -->
+    <div id="overlay" class="overlay"></div>
+
+    <!-- Cart Drawer Slide-out -->
+    <div id="cart-drawer" class="cart-drawer">
+      <div class="drawer-header">
+        <h3 class="drawer-title serif-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          Your Order Summary
+        </h3>
+        <button id="btn-close-drawer" class="btn-close-drawer">&times;</button>
+      </div>
+      <div class="drawer-content" style="display: flex; flex-direction: column; gap: 20px;">
+        <div id="cart-items-list" class="cart-items-list">
+          <!-- Dynamic Cart Items -->
+        </div>
+
+        <!-- Payment Method Selector & QR (Moved inside scrollable content area) -->
+        <div style="border-top: 1px solid var(--border-subtle); padding-top: 20px;">
+          <div
+            style="font-size: 11px; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 1px; margin-bottom: 10px; font-weight: 600;">
+            Payment Method</div>
+          <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+            <button type="button" id="pay-select-upi" class="payment-option active" onclick="setPaymentMethod('upi')"
+              style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; border-radius: var(--border-radius-sm); border: 1px solid var(--accent-gold); background: rgba(212, 175, 55, 0.08); transition: var(--transition-fast);">
+              <span style="font-size: 20px;">⚡</span>
+              <span style="font-size: 13px; font-weight: 600;">Pay via UPI</span>
+            </button>
+            <button type="button" id="pay-select-cash" class="payment-option" onclick="setPaymentMethod('cash')"
+              style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; border-radius: var(--border-radius-sm); border: 1px solid var(--border-subtle); background: var(--bg-secondary); transition: var(--transition-fast);">
+              <span style="font-size: 20px;">💵</span>
+              <span style="font-size: 13px; font-weight: 600;">Cash to Waiter</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline UPI QR Code Display -->
+        <div id="drawer-upi-qr-container"
+          style="display: none; text-align: center; background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: var(--border-radius-sm); padding: 16px; transition: var(--transition-smooth); margin-bottom: 10px;">
+          <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; font-weight: 500;">Scan to Pay
+            via UPI:</p>
+          <div
+            style="background: white; padding: 10px; border-radius: var(--border-radius-md); display: inline-block; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); margin-bottom: 8px;">
+            <img id="drawer-upi-qr" src="" alt="UPI QR Code" style="display: block; width: 140px; height: 140px;">
+          </div>
+          <div style="font-size: 14px; font-weight: 700; color: var(--text-primary);">
+            UPI Amount: <span style="color: var(--accent-gold);">₹<span id="drawer-upi-amount">0</span></span>
+          </div>
+        </div>
+      </div>
+      <div class="drawer-footer">
+        <div class="summary-row">
+          <span>Subtotal</span>
+          <span id="cart-subtotal">₹0</span>
+        </div>
+        <div class="summary-row">
+          <span>Service Charge & Tax</span>
+          <span>Included</span>
+        </div>
+        <div class="summary-row total">
+          <span>Grand Total</span>
+          <span class="total-price" id="cart-total">₹0</span>
+        </div>
+
+        <button id="btn-place-order" class="btn-place-order">
+          Confirm & Send Order
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Client-side Script -->
+  <script src="js/app.js"></script>
+  <script>
+    // Local Page Search Handler
+    function filterSearch() {
+      const query = document.getElementById('search-input').value.toLowerCase().trim();
+      const menuCards = document.querySelectorAll('.menu-card');
+      const sections = document.querySelectorAll('.menu-section');
+
+      menuCards.forEach(card => {
+        const name = card.querySelector('.item-name').textContent.toLowerCase();
+        const desc = card.querySelector('.item-desc').textContent.toLowerCase();
+        const match = name.includes(query) || desc.includes(query);
+        card.style.display = match ? 'flex' : 'none';
+      });
+
+      // Hide sections if all items in them are hidden
+      sections.forEach(sec => {
+        const visibleCards = Array.from(sec.querySelectorAll('.menu-card')).filter(c => c.style.display !== 'none');
+        sec.style.display = visibleCards.length > 0 ? 'block' : 'none';
+      });
+
+      // Handle empty search result state
+      const allSecsHidden = Array.from(sections).every(s => s.style.display === 'none');
+      let emptyState = document.getElementById('search-empty-state');
+      if (allSecsHidden) {
+        if (!emptyState) {
+          emptyState = document.createElement('div');
+          emptyState.id = 'search-empty-state';
+          emptyState.className = 'empty-state';
+          emptyState.innerHTML = `
+            <div class="empty-icon">🔍</div>
+            <p>No brands or items match "${query}"</p>
+          `;
+          document.getElementById('menu-container').appendChild(emptyState);
+        }
+      } else if (emptyState) {
+        emptyState.remove();
+      }
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,216 @@
+[
+  {
+    "id": "w2",
+    "name": "Signature Premier Grain",
+    "category": "whiskey",
+    "price": 220,
+    "description": "A premium blend of imported scotch and fine Indian grain spirits.",
+    "tags": [
+      "premium"
+    ],
+    "abv": "42.8%",
+    "available": true
+  },
+  {
+    "id": "w3",
+    "name": "Amrut Indian Single Malt",
+    "category": "whiskey",
+    "price": 450,
+    "description": "Award-winning premium single malt crafted in Bengaluru, aged in oak casks.",
+    "tags": [
+      "premium",
+      "local-special"
+    ],
+    "abv": "46%",
+    "available": true
+  },
+  {
+    "id": "w4",
+    "name": "Johnnie Walker Red Label",
+    "category": "whiskey",
+    "price": 350,
+    "description": "The pioneer blend, versatile and vibrant, with a bold character and smoky finish.",
+    "tags": [
+      "imported"
+    ],
+    "abv": "40%",
+    "available": true
+  },
+  {
+    "id": "v1",
+    "name": "Magic Moments Premium",
+    "category": "vodka",
+    "price": 150,
+    "description": "Triple distilled, super smooth grain vodka that makes every moment magical.",
+    "tags": [
+      "popular"
+    ],
+    "abv": "42.8%",
+    "available": true
+  },
+  {
+    "id": "v2",
+    "name": "Smirnoff Triple Distilled",
+    "category": "vodka",
+    "price": 200,
+    "description": "The world's top-selling premium vodka, triple distilled and ten times filtered.",
+    "tags": [
+      "popular"
+    ],
+    "abv": "37.5%",
+    "available": true
+  },
+  {
+    "id": "v3",
+    "name": "Absolut Blue",
+    "category": "vodka",
+    "price": 320,
+    "description": "Swedish winter wheat vodka, exceptionally clean and crisp taste.",
+    "tags": [
+      "premium",
+      "imported"
+    ],
+    "abv": "40%",
+    "available": true
+  },
+  {
+    "id": "b1",
+    "name": "Kingfisher Strong",
+    "category": "beer-wine",
+    "price": 180,
+    "description": "India's legendary strong lager, brewed with the finest quality malt and hops.",
+    "tags": [
+      "popular"
+    ],
+    "abv": "8%",
+    "available": true
+  },
+  {
+    "id": "b2",
+    "name": "Budweiser Premium Lager",
+    "category": "beer-wine",
+    "price": 210,
+    "description": "King of Beers. Medium-bodied, flavorful, crisp American-style lager.",
+    "tags": [
+      "popular"
+    ],
+    "abv": "5%",
+    "available": true
+  },
+  {
+    "id": "b3",
+    "name": "Bira 91 White",
+    "category": "beer-wine",
+    "price": 230,
+    "description": "A deliciously wheat beer, low in bitterness with hints of citrus and coriander.",
+    "tags": [
+      "premium"
+    ],
+    "abv": "4.9%",
+    "available": true
+  },
+  {
+    "id": "wn1",
+    "name": "Sula Shiraz Cabernet",
+    "category": "beer-wine",
+    "price": 280,
+    "description": "Smooth, medium-bodied red wine with black pepper notes and oaky finish.",
+    "tags": [
+      "wine",
+      "premium"
+    ],
+    "abv": "13.5%",
+    "available": true
+  },
+  {
+    "id": "c1",
+    "name": "Amruth Special LIIT",
+    "category": "cocktails",
+    "price": 490,
+    "description": "Long Island Iced Tea with five white spirits, citrus juice, topped with cola and a gold rim.",
+    "tags": [
+      "signature",
+      "strong"
+    ],
+    "abv": "18%",
+    "available": true
+  },
+  {
+    "id": "c2",
+    "name": "Classic Whiskey Sour",
+    "category": "cocktails",
+    "price": 380,
+    "description": "Whiskey, fresh lemon juice, sugar syrup, and egg white (optional) shaken to perfection.",
+    "tags": [
+      "classic"
+    ],
+    "abv": "12%",
+    "available": true
+  },
+  {
+    "id": "c3",
+    "name": "Obsidian Mojito",
+    "category": "cocktails",
+    "price": 320,
+    "description": "White rum, fresh lime, mint leaves, brown sugar, activated charcoal, and sparkling soda.",
+    "tags": [
+      "classic",
+      "signature"
+    ],
+    "abv": "8%",
+    "available": true
+  },
+  {
+    "id": "f1",
+    "name": "Guntur Chicken Tikka",
+    "category": "starters",
+    "price": 290,
+    "description": "Fiery chicken chunks marinated in spicy Guntur chili paste, cooked in tandoor.",
+    "tags": [
+      "food",
+      "spicy"
+    ],
+    "abv": null,
+    "available": true
+  },
+  {
+    "id": "f2",
+    "name": "Masala Peanut Fry",
+    "category": "starters",
+    "price": 120,
+    "description": "Crunchy fried peanuts tossed with onions, green chilies, tomatoes, lime, and coriander.",
+    "tags": [
+      "food",
+      "sides"
+    ],
+    "abv": null,
+    "available": true
+  },
+  {
+    "id": "f3",
+    "name": "Crispy Chili Corn",
+    "category": "starters",
+    "price": 180,
+    "description": "Golden fried corn kernels seasoned with garlic, scallions, and Chinese five-spice.",
+    "tags": [
+      "food",
+      "veg"
+    ],
+    "abv": null,
+    "available": true
+  },
+  {
+    "id": "f4",
+    "name": "Pepper Chicken Dry",
+    "category": "starters",
+    "price": 280,
+    "description": "Classic South Indian bar bite: chicken stir-fried with heavy black pepper and curry leaves.",
+    "tags": [
+      "food",
+      "spicy",
+      "popular"
+    ],
+    "abv": null,
+    "available": true
+  }
+]

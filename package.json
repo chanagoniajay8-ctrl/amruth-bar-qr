@@ -1,0 +1,14 @@
+{
+  "name": "amruth-bar-restaurant",
+  "version": "1.0.0",
+  "description": "Amruth Bar Restaurant QR generator and dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ngrok": "^4.3.0"
+  },
+  "author": "",
+  "license": "MIT"
+}

@@ -1,0 +1,66 @@
+/* design.css - Modern premium design system */
+:root {
+  --font-primary: 'Inter', sans-serif;
+  --bg-primary: hsl(210, 20%, 98%);
+  --bg-secondary: hsl(210, 20%, 95%);
+  --bg-dark: hsl(210, 15%, 10%);
+  --text-primary: hsl(210, 15%, 15%);
+  --text-secondary: hsl(210, 10%, 40%);
+  --accent-gold: hsl(45, 85%, 55%);
+  --accent-blue: hsl(215, 80%, 55%);
+  --border-subtle: hsla(210, 10%, 0%, 0.1);
+  --success: hsl(140, 70%, 45%);
+  --danger: hsl(0, 70%, 45%);
+  --warning: hsl(45, 80%, 45%);
+  --border-radius-sm: 6px;
+}
+
+[data-theme="dark"] {
+  --bg-primary: var(--bg-dark);
+  --bg-secondary: hsl(210, 15%, 18%);
+  --text-primary: hsl(210, 10%, 90%);
+  --text-secondary: hsl(210, 10%, 70%);
+  --border-subtle: hsla(210, 10%, 100%, 0.1);
+}
+
+body {
+  font-family: var(--font-primary);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  margin: 0;
+  padding: 0;
+}
+
+/* Buttons */
+.btn {
+  cursor: pointer;
+  border: none;
+  border-radius: var(--border-radius-sm);
+  padding: 8px 16px;
+  font-weight: 500;
+  transition: background 0.2s ease, color 0.2s ease; 
+}
+.btn-primary {
+  background: var(--accent-blue);
+  color: white;
+}
+.btn-primary:hover { background: hsl(215, 80%, 45%); }
+.btn-secondary {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
+}
+.btn-secondary:hover { background: var(--bg-secondary); }
+
+/* Dark mode toggle */
+.theme-toggle {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  padding: 6px 12px;
+  border-radius: var(--border-radius-sm);
+  cursor: pointer;
+}

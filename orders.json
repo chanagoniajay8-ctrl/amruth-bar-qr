@@ -1,0 +1,19 @@
+[
+  {
+    "id": "ord_1781851560929",
+    "table": "Takeaway",
+    "items": [
+      {
+        "id": "f1",
+        "name": "Guntur Chicken Tikka",
+        "price": 290,
+        "qty": 1
+      }
+    ],
+    "total": 290,
+    "time": "12:16 PM",
+    "status": "cancelled",
+    "paymentMethod": "upi",
+    "paymentStatus": "paid"
+  }
+]

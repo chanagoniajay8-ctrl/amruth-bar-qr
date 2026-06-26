@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amruth Bar – Admin Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Premium Admin Styling */
+    body {
+      background: linear-gradient(135deg, #0f0c29, #302b63);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .app-container {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(12px);
+      border-radius: var(--border-radius-lg);
+      padding: 32px;
+      margin: 40px auto;
+      max-width: 1200px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+    }
+
+    header {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 16px;
+      border-radius: var(--border-radius-lg);
+      margin-bottom: 24px;
+    }
+
+    header .brand h1 {
+      margin: 0;
+      font-size: 2.2rem;
+      color: var(--accent-gold);
+    }
+
+    /* Form styling */
+    #product-form input,
+    #product-form textarea {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--border-radius-sm);
+      padding: 8px 12px;
+      color: var(--text-primary);
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    #product-form input:focus,
+    #product-form textarea:focus {
+      outline: none;
+      border-color: var(--accent-gold);
+    }
+
+    .btn-add {
+      background: var(--accent-gold);
+      color: #fff;
+      border: none;
+      border-radius: var(--border-radius-sm);
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: var(--transition-fast);
+    }
+
+    .btn-add:hover {
+      background: #d1b84d;
+    }
+
+    /* Action buttons */
+    .action-btn {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      border: none;
+      border-radius: var(--border-radius-sm);
+      padding: 4px 8px;
+      cursor: pointer;
+      margin-right: 4px;
+      transition: var(--transition-fast);
+      font-size: 12px;
+    }
+
+    .action-btn:hover {
+      background: var(--accent-gold);
+      color: #fff;
+    }
+
+    /* Table styling */
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+
+    .admin-table th,
+    .admin-table td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .admin-table th {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+    }
+
+    .admin-table tr:hover {
+      background: rgba(212, 175, 55, 0.07);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-container">
+    <header>
+      <div class="brand">
+        <h1 class="serif-title">AMRUTH</h1>
+        <span>Bar &amp; Restaurant – Admin</span>
+      </div>
+    </header>
+    <!-- Product Form -->
+    <section
+      style="padding:20px; background: var(--bg-secondary); border-radius: var(--border-radius-lg); margin:20px;">
+      <h2 class="serif-title" style="margin-bottom:12px;">Add / Edit Product</h2>
+      <form id="product-form" style="display:grid; gap:12px;">
+        <input type="hidden" id="product-id" />
+        <input type="text" id="product-name" placeholder="Name" required />
+        <input type="number" id="product-price" placeholder="Price" required />
+        <input type="text" id="product-category" placeholder="Category (whiskey, vodka, beer-wine, cocktails, starters)"
+          required />
+        <textarea id="product-description" placeholder="Description" rows="2"></textarea>
+        <input type="text" id="product-tags" placeholder="Tags (comma separated)" />
+        <input type="text" id="product-abv" placeholder="ABV (e.g., 40%)" />
+        <button type="submit" class="btn-add" style="width:fit-content;">Save Product</button>
+      </form>
+    </section>
+    <!-- Product Table -->
+    <section style="padding:0 20px 20px;">
+      <h2 class="serif-title" style="margin-bottom:12px;">Current Menu Items</h2>
+      <table class="admin-table" id="product-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Price</th>
+            <th>Category</th>
+            <th>Available</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </div>
+  <script src="js/app.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+
+</html>

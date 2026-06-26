@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amruth Bar & Restaurant - Table QR Code Generator</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Printing support */
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+      }
+
+      header,
+      .header-controls,
+      .btn-test-scan,
+      .generator-form-panel {
+        display: none !important;
+      }
+
+      .qr-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 30px !important;
+      }
+
+      .qr-card {
+        background: white !important;
+        border: 2px solid #000 !important;
+        color: black !important;
+        page-break-inside: avoid;
+        box-shadow: none !important;
+      }
+
+      .qr-img-wrapper {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+      }
+
+      .qr-link {
+        background: #eee !important;
+        color: #333 !important;
+      }
+    }
+
+    .generator-form-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--border-radius-md);
+      padding: 20px;
+      margin-bottom: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: flex-end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .form-input {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      padding: 10px 16px;
+      border-radius: var(--border-radius-sm);
+      color: var(--text-primary);
+      outline: none;
+      font-size: 14px;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent-gold);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="dashboard-container">
+    <!-- Header -->
+    <div class="dashboard-header">
+      <div class="brand">
+        <h1 class="serif-title" style="font-size: 28px;">TABLE QR CODES</h1>
+        <span>Amruth Bar & Restaurant Setup</span>
+      </div>
+      <div class="header-controls">
+        <button onclick="window.print()" class="btn-nav-utility"
+          style="border-color: var(--accent-gold); color: var(--accent-gold);">
+          <span>🖨️</span> Print QR Sheets
+        </button>
+        <a href="dashboard.html" class="btn-nav-utility">
+          <span>🍳</span> Kitchen Dashboard
+        </a>
+        <a href="index.html" target="_blank" class="btn-nav-utility">
+          <span>🍽️</span> Customer Menu
+        </a>
+      </div>
+    </div>
+
+    <p style="color: var(--text-secondary); margin-bottom: 24px; max-width: 700px; line-height: 1.6;">
+      Generate table-specific QR codes. When a customer scans a table's QR code, it opens the menu automatically mapping
+      their orders to that specific table. Print this page or use the <strong>Test Scan</strong> buttons to simulate
+      scanning in a new tab.
+    </p>
+
+    <!-- Localhost Warning Alert -->
+    <div id="localhost-warning"
+      style="display: none; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: var(--border-radius-md); padding: 16px 20px; margin-bottom: 24px; color: var(--text-primary); transition: var(--transition-smooth);">
+      <div style="display: flex; gap: 12px; align-items: flex-start;">
+        <span style="font-size: 20px; line-height: 1;">⚠️</span>
+        <div>
+          <h4 style="color: var(--warning); font-size: 15px; margin-bottom: 4px; font-weight: 600;">Localhost QR Code
+            Issue</h4>
+          <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">
+            You are accessing this setup page via <strong>localhost</strong>. QR codes using "localhost" cannot be
+            scanned or loaded on actual mobile phones.
+          </p>
+          <p style="font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-top: 6px;">
+            To test on your mobile phone:
+            <br>1. Connect your phone to the <strong>same Wi-Fi network</strong> as this computer.
+            <br>2. We detected your computer's local IP address as <strong
+              style="color: var(--accent-gold);">10.50.43.89</strong>. We have pre-filled this IP in the Server Host
+            field below.
+            <br>3. Click <strong>Apply Host URL</strong> to update the QR codes so they point to your computer's IP!
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR Generator Form (Add table) & Host Config -->
+    <div class="generator-form-panel"
+      style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px;">
+      <!-- Server IP / Host Configuration -->
+      <div class="form-group" style="flex: 2; min-width: 280px;">
+        <label for="base-url-input" style="display: flex; justify-content: space-between; align-items: center;">
+          <span>Server Host IP / Base URL</span>
+          <span id="host-status" style="font-size: 11px; font-weight: 600;"></span>
+        </label>
+        <div style="display: flex; gap: 10px;">
+          <input type="text" id="base-url-input" class="form-input" style="flex: 1;"
+            placeholder="e.g., http://10.50.43.89:8000/index.html">
+          <button onclick="updateBaseUrlConfig()" class="btn-add"
+            style="height: 42px; white-space: nowrap; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-subtle); color: var(--text-primary); box-shadow: none;">
+            Apply Host URL
+          </button>
+        </div>
+      </div>
+
+      <!-- Add Table -->
+      <div class="form-group" style="flex: 1; min-width: 180px;">
+        <label for="table-num-input">Add Table Number / Label</label>
+        <div style="display: flex; gap: 10px;">
+          <input type="text" id="table-num-input" class="form-input" style="width: 100%;" placeholder="e.g., 9"
+            value="9">
+          <button onclick="generateCustomTable()" class="btn-add" style="height: 42px; white-space: nowrap;">
+            Add Table QR
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR Grid -->
+    <div id="qr-grid" class="qr-grid">
+      <!-- Generated Table Cards will load here -->
+    </div>
+      </div>
+
+  <script>
+    let customBaseUrl = '';
+    let suggestedHost = '';
+    // Detect network host (public URL via ngrok or local IP)
+    async function detectSuggestedHost(retries = 3, delay = 1000) {
+      try {
+        const resp = await fetch('/api/public-url');
+        const data = await resp.json();
+        if (data && data.url) {
+          const urlObj = new URL(data.url);
+          suggestedHost = `${urlObj.protocol}//${urlObj.hostname}` + (urlObj.port ? `:${urlObj.port}` : '');
+        } else {
+          // Try local IP endpoint
+          const ipResp = await fetch('/api/local-ip');
+          const ipData = await ipResp.json();
+          if (ipData && ipData.ip) {
+            suggestedHost = `${window.location.protocol}//${ipData.ip}` + (window.location.port ? `:${window.location.port}` : '');
+          } else {
+            // fallback to window location
+            suggestedHost = `${window.location.protocol}//${window.location.hostname}` + (window.location.port ? `:${window.location.port}` : '');
+          }
+        }
+      } catch (e) {
+        if (retries > 0) {
+          setTimeout(() => detectSuggestedHost(retries - 1, delay), delay);
+        } else {
+          // final fallback
+          suggestedHost = `${window.location.protocol}//${window.location.hostname}` + (window.location.port ? `:${window.location.port}` : '');
+        }
+      }
+    }
+    // Immediately determine suggested host
+    detectSuggestedHost();
+
+    // Get base folder / server URL of index.html
+    function getBaseUrl() {
+      // Prefer stored base URL if available
+      const stored = localStorage.getItem('qrBaseUrl');
+      if (stored) {
+        return stored;
+      }
+      // If running on localhost, construct URL using suggested IP
+      const hostname = window.location.hostname;
+      if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1') {
+        const protocol = window.location.protocol;
+        const port = window.location.port ? `:${window.location.port}` : '';
+        const folderPath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
+        // Use detected suggestedHost (may include protocol, host, and port)
+        const base = suggestedHost || `${protocol}//${hostname}${port}`;
+        return `${base}${folderPath}/index.html`;
+      }
+      if (customBaseUrl) {
+        return customBaseUrl;
+      }
+      const currentUrl = window.location.href;
+      return currentUrl.substring(0, currentUrl.lastIndexOf('/')) + '/index.html';
+    }
+
+    // Default tables to generate initially
+    const defaultTables = [1, 2, 3, 4, 5, 6, 7, 8];
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      await detectSuggestedHost();
+      initHostConfig();
+      renderDefaultQRCodes();
+    });
+
+    function initHostConfig() {
+      const hostname = window.location.hostname;
+      const port = window.location.port ? `:${window.location.port}` : '';
+      const protocol = window.location.protocol;
+
+      const input = document.getElementById('base-url-input');
+      const warningDiv = document.getElementById('localhost-warning');
+      const statusSpan = document.getElementById('host-status');
+
+      // Default initial value (use stored value if available)
+      let initialBase = getBaseUrl();
+
+      if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1') {
+        if (warningDiv) {
+          warningDiv.style.display = 'block';
+        }
+        if (statusSpan) {
+          statusSpan.textContent = '⚠️ Localhost Warning';
+          statusSpan.style.color = 'var(--warning)';
+        }
+
+        // Auto-generate suggested mobile-scannable URL using detected suggestedHost
+        const folderPath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
+        const base = suggestedHost || `${protocol}//${hostname}${port}`;
+        const suggestedUrl = `${base}${folderPath}/index.html`;
+
+        // Pre-fill input but let user decide
+        input.value = suggestedUrl;
+        customBaseUrl = suggestedUrl; // Apply it as the active base URL by default
+        // Also persist this suggestion for future loads
+        localStorage.setItem('qrBaseUrl', suggestedUrl);
+      } else {
+        input.value = initialBase;
+        if (statusSpan) {
+          statusSpan.textContent = '✓ Live Network Host';
+          statusSpan.style.color = 'var(--success)';
+        }
+      }
+    }
+
+    function updateBaseUrlConfig() {
+      const input = document.getElementById('base-url-input');
+      let val = input.value.trim();
+
+      if (!val) {
+        alert('Please enter a valid base URL.');
+        return;
+      }
+
+      // Basic URL checks
+      if (!val.startsWith('http://') && !val.startsWith('https://')) {
+        val = 'http://' + val;
+      }
+
+      customBaseUrl = val;
+
+      // Re-read current tables and regenerate
+      const grid = document.getElementById('qr-grid');
+      const tableLabels = Array.from(grid.querySelectorAll('.qr-table-num')).map(el =>
+        el.textContent.replace('Table ', '').trim()
+      );
+
+      grid.innerHTML = '';
+      // Reverse to maintain correct order since they are prepended or added in loop
+      tableLabels.forEach(label => {
+        const card = createQRCard(label);
+        grid.appendChild(card);
+      });
+
+      // Update network status indicator
+      const statusSpan = document.getElementById('host-status');
+      if (val.includes('localhost') || val.includes('127.0.0.1')) {
+        statusSpan.textContent = '⚠️ Localhost (Not mobile friendly)';
+        statusSpan.style.color = 'var(--warning)';
+      } else {
+        statusSpan.textContent = '✓ Configured Network Host';
+        statusSpan.style.color = 'var(--success)';
+      }
+
+      // Persist the base URL for future sessions
+      localStorage.setItem('qrBaseUrl', val);
+
+      alert(`Base URL updated successfully to:\n${val}\n\nAll QR codes have been regenerated!`);
+    }
+
+    function renderDefaultQRCodes() {
+      const grid = document.getElementById('qr-grid');
+      grid.innerHTML = '';
+
+      defaultTables.forEach(num => {
+        const card = createQRCard(num);
+        grid.appendChild(card);
+      });
+    }
+
+    
+      const container = document.getElementById('direct-qr-list');
+      if (!container) return;
+      container.innerHTML = '';
+      const tables = defaultTables;
+      tables.forEach(num => {
+        const scanUrl = `${getBaseUrl()}?table=${num}`;
+        const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(scanUrl)}&color=0a0a0c`;
+        const block = document.createElement('div');
+        block.innerHTML = `
+          <div class="qr-table-num serif-title" style="text-align:center; margin-bottom:4px;">Table ${num}</div>
+          <img src="${qrApiUrl}" alt="QR Code Table ${num}" style="display:block; margin:auto;"/>
+          <a href="${scanUrl}" target="_blank" style="display:block; text-align:center; margin-top:4px; color:var(--accent-gold);">Link</a>
+        `;
+        container.appendChild(block);
+      });
+    }
+
+    function createQRCard(tableId) {
+      const card = document.createElement('div');
+      card.className = 'qr-card';
+
+      const scanUrl = `${getBaseUrl()}?table=${tableId}`;
+      // Using public and stable QR code generator API
+      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(scanUrl)}&color=0a0a0c`;
+
+      card.innerHTML = `
+        <div class="qr-table-num serif-title">Table ${tableId}</div>
+        <div class="qr-img-wrapper">
+          <img src="${qrApiUrl}" alt="QR Code Table ${tableId}">
+        </div>
+        <div class="qr-link">Scan to order</div>
+        <button class="btn-test-scan" onclick="simulateScan('${scanUrl}')">
+          <span>📲</span> Test Scan
+        </button>
+      `;
+
+      return card;
+    }
+
+    function generateCustomTable() {
+      const input = document.getElementById('table-num-input');
+      const val = input.value.trim();
+
+      if (!val) {
+        alert('Please enter a valid table number or label.');
+        return;
+      }
+
+      const grid = document.getElementById('qr-grid');
+      const card = createQRCard(val);
+
+      // Prepend to show immediately
+      grid.insertBefore(card, grid.firstChild);
+
+      // Increment if it's a number, otherwise clear
+      const numVal = parseInt(val);
+      input.value = !isNaN(numVal) ? numVal + 1 : '';
+    }
+
+    function simulateScan(url) {
+      window.open(url, '_blank');
+    }
+  </script>
+</body>
+
+</html>

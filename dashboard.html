@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amruth Bar & Restaurant - Kitchen & Waiter Dashboard</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* Dashboard-specific tweaks */
+    body {
+      padding: 0;
+      margin: 0;
+    }
+
+    .header-controls {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .btn-nav-utility {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 8px 16px;
+      border-radius: var(--border-radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-nav-utility:hover {
+      border-color: var(--accent-gold);
+      color: var(--accent-gold);
+    }
+
+    .btn-clear-db {
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.02);
+    }
+
+    .btn-clear-db:hover {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: var(--danger);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="dashboard-container">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+      <div class="brand">
+        <h1 class="serif-title" style="font-size: 28px;">AMRUTH KITCHEN</h1>
+        <span>Staff Portal & live orders</span>
+      </div>
+
+      <div class="header-controls">
+        <!-- Audio Enable Indicator -->
+        <button id="sound-toggle" class="sound-toggle btn-nav-utility">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-text">Chime Enabled</span>
+        </button>
+
+        <a href="admin.html" class="btn-nav-utility"
+          style="border-color: var(--accent-gold); color: var(--accent-gold);">
+          <span>📋</span> Manage Menu
+        </a>
+        <a href="qr-generator.html" class="btn-nav-utility">
+          <span>🖨️</span> QR Codes
+        </a>
+        <a href="index.html" target="_blank" class="btn-nav-utility">
+          <span>🍽️</span> Customer Menu
+        </a>
+        <button id="btn-clear-orders" class="btn-nav-utility btn-clear-db">
+          <span>🧹</span> Reset Orders
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats Panel -->
+    <div class="dashboard-stats">
+      <div class="stat-card">
+        <div class="stat-icon">🔔</div>
+        <div class="stat-info">
+          <span class="stat-val" id="stat-pending">0</span>
+          <span class="stat-label">Pending Orders</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(59, 130, 246, 0.1); color: var(--info);">🍳</div>
+        <div class="stat-info">
+          <span class="stat-val" id="stat-preparing">0</span>
+          <span class="stat-label">In Kitchen</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(16, 185, 129, 0.1); color: var(--success);">🍺</div>
+        <div class="stat-info">
+          <span class="stat-val" id="stat-served">0</span>
+          <span class="stat-label">Served Orders</span>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: rgba(212, 175, 55, 0.1); color: var(--accent-gold);">💰</div>
+        <div class="stat-info">
+          <span class="stat-val" id="stat-sales">₹0</span>
+          <span class="stat-label">Est. Revenue</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Orders Board -->
+    <h2 class="serif-title"
+      style="margin-bottom: 20px; font-size: 22px; display: flex; align-items: center; gap: 10px;">
+      Live Order Board
+      <span id="live-indicator"
+        style="width: 8px; height: 8px; background-color: var(--success); border-radius: 50%; box-shadow: 0 0 8px var(--success);"></span>
+    </h2>
+
+    <div id="orders-grid" class="orders-grid">
+      <!-- Orders rendered dynamically by dashboard.js -->
+      <div class="empty-state" style="grid-column: 1 / -1; margin-top: 40px;">
+        <div class="empty-icon">🍻</div>
+        <h3 style="color: var(--text-primary);">No active orders right now</h3>
+        <p style="font-size: 14px; max-width: 320px; line-height: 1.5;">
+          Orders placed by customers scanning the table QR codes will instantly pop up here with sound alerts.
+        </p>
+        <a href="qr-generator.html" class="btn-add" style="margin-top: 10px;">Open QR Generator to Place Order</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Javascripts -->
+  <script src="js/dashboard.js"></script>
+</body>
+
+</html>

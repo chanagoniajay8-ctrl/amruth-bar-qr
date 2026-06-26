@@ -2,9 +2,10 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const os = require('os'); // Added for network IP detection
-const ngrok = require('ngrok'); // Added for public tunnel
+const localtunnel = require('localtunnel'); // Added for public tunnel
 
 const PORT = 8002;
+let publicUrl = '';
 const DATA_FILE = path.join(__dirname, 'orders.json');
 
 // Helper to load orders from orders.json
@@ -397,10 +398,14 @@ server.listen(PORT, '0.0.0.0', async () => {
   console.log(`Amruth Bar Server running at http://localhost:${PORT}/`);
   console.log(`Local network URL: http://${localIP}:${PORT}/`);
   try {
-    const url = await ngrok.connect({ addr: PORT });
-    publicUrl = url;
-    console.log(`Public URL (ngrok): ${publicUrl}`);
+    const tunnel = await localtunnel({ port: PORT, host: 'https://loca.lt' });
+    publicUrl = tunnel.url;
+    console.log(`Public URL (localtunnel): ${publicUrl}`);
+    tunnel.on('close', () => {
+      publicUrl = '';
+      console.log('Public tunnel closed');
+    });
   } catch (e) {
-    console.error('Ngrok error:', e);
+    console.error('Local tunnel error:', e);
   }
 });

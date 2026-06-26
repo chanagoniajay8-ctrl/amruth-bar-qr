@@ -179,6 +179,7 @@
   <script>
     let customBaseUrl = '';
     let suggestedHost = '';
+    let resolvedBaseUrl = '';
     // Detect network host (public URL via ngrok or local IP)
     async function detectSuggestedHost(retries = 3, delay = 1000) {
       try {
@@ -210,28 +211,71 @@
     // Immediately determine suggested host
     detectSuggestedHost();
 
-    // Get base folder / server URL of index.html
-    function getBaseUrl() {
-      // Prefer stored base URL if available
+    async function resolveMobileBaseUrl() {
+      if (customBaseUrl) {
+        resolvedBaseUrl = customBaseUrl;
+        return resolvedBaseUrl;
+      }
+
+      if (resolvedBaseUrl) {
+        return resolvedBaseUrl;
+      }
+
       const stored = localStorage.getItem('qrBaseUrl');
       if (stored) {
-        return stored;
+        resolvedBaseUrl = stored;
+        return resolvedBaseUrl;
       }
-      // If running on localhost, construct URL using suggested IP
+
       const hostname = window.location.hostname;
-      if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1') {
-        const protocol = window.location.protocol;
-        const port = window.location.port ? `:${window.location.port}` : '';
+      if (hostname !== 'localhost' && hostname !== '127.0.0.1' && hostname !== '::1') {
+        const currentUrl = window.location.href;
+        resolvedBaseUrl = currentUrl.substring(0, currentUrl.lastIndexOf('/')) + '/index.html';
+        return resolvedBaseUrl;
+      }
+
+      try {
+        const ipResp = await fetch('/api/local-ip', { cache: 'no-store' });
+        const ipData = await ipResp.json();
+        if (ipData && ipData.ip) {
+          const protocol = window.location.protocol;
+          const port = window.location.port ? `:${window.location.port}` : '';
+          const folderPath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
+          resolvedBaseUrl = `${protocol}//${ipData.ip}${port}${folderPath}/index.html`;
+          localStorage.setItem('qrBaseUrl', resolvedBaseUrl);
+          return resolvedBaseUrl;
+        }
+      } catch (e) {
+        console.warn('Could not resolve mobile host from /api/local-ip:', e);
+      }
+
+      if (suggestedHost) {
         const folderPath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
-        // Use detected suggestedHost (may include protocol, host, and port)
-        const base = suggestedHost || `${protocol}//${hostname}${port}`;
-        return `${base}${folderPath}/index.html`;
+        resolvedBaseUrl = `${suggestedHost}${folderPath}/index.html`;
+        return resolvedBaseUrl;
+      }
+
+      const protocol = window.location.protocol;
+      const port = window.location.port ? `:${window.location.port}` : '';
+      const fallbackHost = suggestedHost || `${protocol}//${hostname}${port}`;
+      resolvedBaseUrl = `${fallbackHost}/index.html`;
+      return resolvedBaseUrl;
+    }
+
+    // Get base folder / server URL of index.html
+    function getBaseUrl() {
+      if (resolvedBaseUrl) {
+        return resolvedBaseUrl;
       }
       if (customBaseUrl) {
         return customBaseUrl;
       }
-      const currentUrl = window.location.href;
-      return currentUrl.substring(0, currentUrl.lastIndexOf('/')) + '/index.html';
+      const stored = localStorage.getItem('qrBaseUrl');
+      if (stored) {
+        resolvedBaseUrl = stored;
+        return stored;
+      }
+      return `${window.location.protocol}//${window.location.hostname}${window.location.port ? `:${window.location.port}` : ''}/index.html`;
     }
 
     // Default tables to generate initially
@@ -239,11 +283,11 @@
 
     document.addEventListener('DOMContentLoaded', async () => {
       await detectSuggestedHost();
-      initHostConfig();
+      await initHostConfig();
       renderDefaultQRCodes();
     });
 
-    function initHostConfig() {
+    async function initHostConfig() {
       const hostname = window.location.hostname;
       const port = window.location.port ? `:${window.location.port}` : '';
       const protocol = window.location.protocol;
@@ -252,8 +296,7 @@
       const warningDiv = document.getElementById('localhost-warning');
       const statusSpan = document.getElementById('host-status');
 
-      // Default initial value (use stored value if available)
-      let initialBase = getBaseUrl();
+      const initialBase = await resolveMobileBaseUrl();
 
       if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1') {
         if (warningDiv) {
@@ -264,16 +307,10 @@
           statusSpan.style.color = 'var(--warning)';
         }
 
-        // Auto-generate suggested mobile-scannable URL using detected suggestedHost
-        const folderPath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
-        const base = suggestedHost || `${protocol}//${hostname}${port}`;
-        const suggestedUrl = `${base}${folderPath}/index.html`;
-
-        // Pre-fill input but let user decide
-        input.value = suggestedUrl;
-        customBaseUrl = suggestedUrl; // Apply it as the active base URL by default
-        // Also persist this suggestion for future loads
-        localStorage.setItem('qrBaseUrl', suggestedUrl);
+        input.value = initialBase;
+        customBaseUrl = initialBase;
+        resolvedBaseUrl = initialBase;
+        localStorage.setItem('qrBaseUrl', initialBase);
       } else {
         input.value = initialBase;
         if (statusSpan) {
@@ -298,6 +335,7 @@
       }
 
       customBaseUrl = val;
+      resolvedBaseUrl = val;
 
       // Re-read current tables and regenerate
       const grid = document.getElementById('qr-grid');
@@ -335,24 +373,6 @@
       defaultTables.forEach(num => {
         const card = createQRCard(num);
         grid.appendChild(card);
-      });
-    }
-
-    
-      const container = document.getElementById('direct-qr-list');
-      if (!container) return;
-      container.innerHTML = '';
-      const tables = defaultTables;
-      tables.forEach(num => {
-        const scanUrl = `${getBaseUrl()}?table=${num}`;
-        const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(scanUrl)}&color=0a0a0c`;
-        const block = document.createElement('div');
-        block.innerHTML = `
-          <div class="qr-table-num serif-title" style="text-align:center; margin-bottom:4px;">Table ${num}</div>
-          <img src="${qrApiUrl}" alt="QR Code Table ${num}" style="display:block; margin:auto;"/>
-          <a href="${scanUrl}" target="_blank" style="display:block; text-align:center; margin-top:4px; color:var(--accent-gold);">Link</a>
-        `;
-        container.appendChild(block);
       });
     }
 

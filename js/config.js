@@ -4,7 +4,8 @@
 // window.API_BASE_URL = 'https://your-backend-host.onrender.com';
 // Leave it blank to use relative paths for local development.
 
-window.API_BASE_URL = '';
+// Remote backend deployment URL for GitHub Pages frontend
+window.API_BASE_URL = 'https://amruth-bar-qr.onrender.com';
 
 window.apiUrl = function (path) {
   if (!path.startsWith('/')) {

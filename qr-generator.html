@@ -335,6 +335,7 @@
         val = 'http://' + val;
       }
 
+      val = normalizeToIndexUrl(val);
       customBaseUrl = val;
       resolvedBaseUrl = val;
 

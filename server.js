@@ -349,7 +349,9 @@ const server = http.createServer(async (req, res) => {
     '/admin': '/admin.html',
     '/admin/': '/admin.html',
     '/qr-generator': '/qr-generator.html',
-    '/qr-generator/': '/qr-generator.html'
+    '/qr-generator/': '/qr-generator.html',
+    '/owner': '/owner.html',
+    '/owner/': '/owner.html'
   };
 
   if (routeMap[safePath]) {

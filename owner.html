@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amruth Bar & Restaurant - Staff Access</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: var(--bg-page);
+      padding: 20px;
+    }
+    .owner-card {
+      width: min(520px, 100%);
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--border-radius-lg);
+      padding: 32px;
+      box-shadow: var(--shadow-soft);
+    }
+    .owner-card h1 {
+      margin: 0 0 16px;
+      font-size: 28px;
+    }
+    .owner-card p {
+      margin: 0 0 24px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    .owner-card input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--border-radius-sm);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      margin-bottom: 18px;
+      outline: none;
+      font-size: 15px;
+    }
+    .owner-card button {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-radius: var(--border-radius-sm);
+      background: var(--accent-gold);
+      color: #111;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .owner-card .note {
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="owner-card">
+    <h1>Staff Access</h1>
+    <p>Enter the owner passcode to continue to the kitchen dashboard and management pages.</p>
+    <input id="staff-password" type="password" placeholder="Enter owner passcode" autocomplete="off" />
+    <button id="access-button">Unlock Dashboard</button>
+    <p id="status-message" class="note"></p>
+  </div>
+
+  <script>
+    const ownerPassword = 'amruth2026';
+    const input = document.getElementById('staff-password');
+    const button = document.getElementById('access-button');
+    const status = document.getElementById('status-message');
+
+    button.addEventListener('click', () => {
+      const value = input.value.trim();
+      if (!value) {
+        status.textContent = 'Please enter the passcode.';
+        return;
+      }
+      if (value === ownerPassword) {
+        window.location.href = 'dashboard.html';
+      } else {
+        status.textContent = 'Incorrect passcode. Please try again.';
+      }
+    });
+
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter') {
+        button.click();
+      }
+    });
+  </script>
+</body>
+</html>

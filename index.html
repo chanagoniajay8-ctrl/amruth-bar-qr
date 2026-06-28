@@ -115,36 +115,17 @@
           <!-- Dynamic Cart Items -->
         </div>
 
-        <!-- Payment Method Selector & QR (Moved inside scrollable content area) -->
+        <!-- Payment Method Selector -->
         <div style="border-top: 1px solid var(--border-subtle); padding-top: 20px;">
           <div
             style="font-size: 11px; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 1px; margin-bottom: 10px; font-weight: 600;">
             Payment Method</div>
           <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-            <button type="button" id="pay-select-upi" class="payment-option active" onclick="setPaymentMethod('upi')"
+            <button type="button" id="pay-select-cash" class="payment-option active"
               style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; border-radius: var(--border-radius-sm); border: 1px solid var(--accent-gold); background: rgba(212, 175, 55, 0.08); transition: var(--transition-fast);">
-              <span style="font-size: 20px;">⚡</span>
-              <span style="font-size: 13px; font-weight: 600;">Pay via UPI</span>
-            </button>
-            <button type="button" id="pay-select-cash" class="payment-option" onclick="setPaymentMethod('cash')"
-              style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px; border-radius: var(--border-radius-sm); border: 1px solid var(--border-subtle); background: var(--bg-secondary); transition: var(--transition-fast);">
               <span style="font-size: 20px;">💵</span>
               <span style="font-size: 13px; font-weight: 600;">Cash to Waiter</span>
             </button>
-          </div>
-        </div>
-
-        <!-- Inline UPI QR Code Display -->
-        <div id="drawer-upi-qr-container"
-          style="display: none; text-align: center; background: var(--bg-secondary); border: 1px solid var(--border-subtle); border-radius: var(--border-radius-sm); padding: 16px; transition: var(--transition-smooth); margin-bottom: 10px;">
-          <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; font-weight: 500;">Scan to Pay
-            via UPI:</p>
-          <div
-            style="background: white; padding: 10px; border-radius: var(--border-radius-md); display: inline-block; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); margin-bottom: 8px;">
-            <img id="drawer-upi-qr" src="" alt="UPI QR Code" style="display: block; width: 140px; height: 140px;">
-          </div>
-          <div style="font-size: 14px; font-weight: 700; color: var(--text-primary);">
-            UPI Amount: <span style="color: var(--accent-gold);">₹<span id="drawer-upi-amount">0</span></span>
           </div>
         </div>
       </div>
@@ -181,6 +162,7 @@
     <a href="admin.html" style="padding: 10px 14px; border: 1px solid var(--border-subtle); border-radius: var(--border-radius-sm); color: var(--text-primary); text-decoration: none;">Manage Menu</a>
   </div>
 
+  <script src="js/config.js"></script>
   <script src="js/app.js"></script>
   <script>
     // Local Page Search Handler

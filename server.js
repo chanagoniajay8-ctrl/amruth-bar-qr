@@ -4,7 +4,8 @@ const path = require('path');
 const os = require('os'); // Added for network IP detection
 const localtunnel = require('localtunnel'); // Added for public tunnel
 
-const PORT = 8002;
+const PORT = process.env.PORT || 8002;
+const USE_TUNNEL = process.env.USE_TUNNEL === 'true';
 let publicUrl = '';
 const DATA_FILE = path.join(__dirname, 'orders.json');
 
@@ -397,15 +398,18 @@ server.listen(PORT, '0.0.0.0', async () => {
   const localIP = getLocalIPAddress();
   console.log(`Amruth Bar Server running at http://localhost:${PORT}/`);
   console.log(`Local network URL: http://${localIP}:${PORT}/`);
-  try {
-    const tunnel = await localtunnel({ port: PORT, host: 'https://loca.lt' });
-    publicUrl = tunnel.url;
-    console.log(`Public URL (localtunnel): ${publicUrl}`);
-    tunnel.on('close', () => {
-      publicUrl = '';
-      console.log('Public tunnel closed');
-    });
-  } catch (e) {
-    console.error('Local tunnel error:', e);
+
+  if (USE_TUNNEL) {
+    try {
+      const tunnel = await localtunnel({ port: PORT, host: 'https://loca.lt' });
+      publicUrl = tunnel.url;
+      console.log(`Public URL (localtunnel): ${publicUrl}`);
+      tunnel.on('close', () => {
+        publicUrl = '';
+        console.log('Public tunnel closed');
+      });
+    } catch (e) {
+      console.error('Local tunnel error:', e);
+    }
   }
 });

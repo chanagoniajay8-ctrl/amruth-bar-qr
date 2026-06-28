@@ -176,6 +176,7 @@
     </div>
       </div>
 
+  <script src="js/config.js"></script>
   <script>
     let customBaseUrl = '';
     let suggestedHost = '';
@@ -183,14 +184,14 @@
     // Detect network host (public URL via ngrok or local IP)
     async function detectSuggestedHost(retries = 3, delay = 1000) {
       try {
-        const resp = await fetch('/api/public-url');
+        const resp = await fetch(apiUrl('/api/public-url'));
         const data = await resp.json();
         if (data && data.url) {
           const urlObj = new URL(data.url);
           suggestedHost = `${urlObj.protocol}//${urlObj.hostname}` + (urlObj.port ? `:${urlObj.port}` : '');
         } else {
           // Try local IP endpoint
-          const ipResp = await fetch('/api/local-ip');
+          const ipResp = await fetch(apiUrl('/api/local-ip')); 
           const ipData = await ipResp.json();
           if (ipData && ipData.ip) {
             suggestedHost = `${window.location.protocol}//${ipData.ip}` + (window.location.port ? `:${window.location.port}` : '');
@@ -235,7 +236,7 @@
       }
 
       try {
-        const ipResp = await fetch('/api/local-ip', { cache: 'no-store' });
+        const ipResp = await fetch(apiUrl('/api/local-ip'), { cache: 'no-store' });
         const ipData = await ipResp.json();
         if (ipData && ipData.ip) {
           const protocol = window.location.protocol;

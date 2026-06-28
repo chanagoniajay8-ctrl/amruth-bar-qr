@@ -8,7 +8,7 @@ if (typeof showToast !== 'function') {
 }
 
 async function loadMenuData() {
-  const menuSources = ['./menu.json', '/api/menu'];
+  const menuSources = ['./menu.json', apiUrl('/api/menu')];
 
   for (const source of menuSources) {
     try {
@@ -69,7 +69,7 @@ async function addOrUpdateProduct(event) {
   try {
     if (id) {
       // Update existing product
-      const res = await fetch('/api/menu/update', {
+      const res = await fetch(apiUrl('/api/menu/update'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, ...payload })
@@ -82,7 +82,7 @@ async function addOrUpdateProduct(event) {
       }
     } else {
       // Add new product
-      const res = await fetch('/api/menu', {
+      const res = await fetch(apiUrl('/api/menu'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
@@ -107,7 +107,7 @@ async function addOrUpdateProduct(event) {
 async function deleteProduct(id) {
   if (!confirm('Delete this product?')) return;
   try {
-    const res = await fetch('/api/menu/delete', {
+    const res = await fetch(apiUrl('/api/menu/delete'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id })
@@ -127,7 +127,7 @@ async function deleteProduct(id) {
 
 async function toggleAvailability(id) {
   try {
-    const res = await fetch('/api/menu/toggle', {
+    const res = await fetch(apiUrl('/api/menu/toggle'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id })

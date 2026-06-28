@@ -7,6 +7,37 @@ let audioContext = null;
 // Initialize Broadcast Channel (fallback/local use)
 const orderChannel = new BroadcastChannel('amruth_bar_orders');
 
+function loadLocalOrders() {
+  try {
+    const stored = JSON.parse(localStorage.getItem('amruth_offline_orders') || '[]');
+    return Array.isArray(stored) ? stored : [];
+  } catch (err) {
+    console.warn('Failed to load local orders:', err);
+    return [];
+  }
+}
+
+function saveLocalOrders(localOrders) {
+  try {
+    localStorage.setItem('amruth_offline_orders', JSON.stringify(localOrders));
+  } catch (err) {
+    console.warn('Failed to save local orders:', err);
+  }
+}
+
+function mergeOrders(serverOrders, localOrders) {
+  const merged = [...serverOrders];
+  localOrders.forEach(local => {
+    const existingIndex = merged.findIndex(order => order.id === local.id);
+    if (existingIndex === -1) {
+      merged.push(local);
+    } else {
+      merged[existingIndex] = { ...merged[existingIndex], ...local };
+    }
+  });
+  return merged;
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   loadOrders();
   setupEventListeners();
@@ -17,17 +48,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Load orders from local JSON first, then fall back to the backend API
 function loadOrders() {
+  const localOrders = loadLocalOrders();
+
   fetch('./orders.json', { cache: 'no-store' })
     .then(res => {
       if (!res.ok) throw new Error('Local orders file unavailable');
       return res.json();
     })
-    .then(serverOrders => {
-      const hasNewPending = serverOrders.some(newOrder => {
+    .then(staticOrders => {
+      const mergedOrders = mergeOrders(staticOrders, localOrders);
+      const hasNewPending = mergedOrders.some(newOrder => {
         return newOrder.status === 'pending' && !orders.some(o => o.id === newOrder.id);
       });
 
-      orders = serverOrders;
+      orders = mergedOrders;
       calculateStats();
       renderOrders();
 
@@ -36,14 +70,18 @@ function loadOrders() {
       }
     })
     .catch(() => {
-      fetch('/api/orders')
-        .then(res => res.json())
+      fetch(apiUrl('/api/orders'))
+        .then(res => {
+          if (!res.ok) throw new Error('Server orders unavailable');
+          return res.json();
+        })
         .then(serverOrders => {
-          const hasNewPending = serverOrders.some(newOrder => {
+          const mergedOrders = mergeOrders(serverOrders, localOrders);
+          const hasNewPending = mergedOrders.some(newOrder => {
             return newOrder.status === 'pending' && !orders.some(o => o.id === newOrder.id);
           });
 
-          orders = serverOrders;
+          orders = mergedOrders;
           calculateStats();
           renderOrders();
 
@@ -51,7 +89,12 @@ function loadOrders() {
             playOrderChime();
           }
         })
-        .catch(err => console.error('Failed to load orders from server:', err));
+        .catch(err => {
+          console.error('Failed to load orders from server:', err);
+          orders = localOrders;
+          calculateStats();
+          renderOrders();
+        });
     });
 }
 
@@ -142,7 +185,7 @@ function setupEventListeners() {
   if (clearBtn) {
     clearBtn.addEventListener('click', () => {
       if (confirm('Are you sure you want to clear all order history on the server?')) {
-        fetch('/api/orders/clear', { method: 'POST' })
+        fetch(apiUrl('/api/orders/clear'), { method: 'POST' })
           .then(res => res.json())
           .then(data => {
             if (data.success) {
@@ -336,7 +379,7 @@ window.updateOrderStatus = function (orderId, newStatus, newPaymentStatus = null
     body.paymentStatus = newPaymentStatus;
   }
 
-  fetch('/api/orders/update', {
+  fetch(apiUrl('/api/orders/update'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body)
@@ -345,11 +388,13 @@ window.updateOrderStatus = function (orderId, newStatus, newPaymentStatus = null
     .then(data => {
       if (!data.success) {
         console.error('Failed to sync status update to server');
+        saveLocalOrders(orders);
         loadOrders();
       }
     })
     .catch(err => {
       console.error('Error updating order status:', err);
+      saveLocalOrders(orders);
       loadOrders();
     });
 };
@@ -365,7 +410,7 @@ window.cancelOrder = function (orderId) {
       renderOrders();
     }
 
-    fetch('/api/orders/update', {
+    fetch(apiUrl('/api/orders/update'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: orderId, status: 'cancelled' })
@@ -374,11 +419,13 @@ window.cancelOrder = function (orderId) {
       .then(data => {
         if (!data.success) {
           console.error('Failed to cancel order on server');
+          saveLocalOrders(orders);
           loadOrders();
         }
       })
       .catch(err => {
         console.error('Error cancelling order:', err);
+        saveLocalOrders(orders);
         loadOrders();
       });
   }

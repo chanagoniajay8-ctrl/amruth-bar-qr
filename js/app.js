@@ -7,14 +7,14 @@ let MENU_DATA = [];
 let cart = [];
 let currentCategory = 'all';
 let tableNumber = 'Takeaway';
-let selectedPaymentMethod = 'upi'; // 'upi' or 'cash'
+let selectedPaymentMethod = 'cash'; // only cash payment is supported in static deployment
 
 // Broadcast channel for cross-tab communication
 const orderChannel = new BroadcastChannel('amruth_bar_orders');
 
 // Load menu data from local static file first, then fall back to the backend API
 async function loadMenuData() {
-  const menuSources = ['./menu.json', '/api/menu'];
+  const menuSources = ['./menu.json', apiUrl('/api/menu')];
 
   for (const source of menuSources) {
     try {
@@ -313,46 +313,13 @@ function renderCartDrawerItems() {
 
 // 7. Order Placement & Payment selection
 window.setPaymentMethod = function (method) {
-  selectedPaymentMethod = method;
-  const upiBtn = document.getElementById('pay-select-upi');
+  selectedPaymentMethod = 'cash';
   const cashBtn = document.getElementById('pay-select-cash');
-  const qrContainer = document.getElementById('drawer-upi-qr-container');
-
-  if (upiBtn && cashBtn) {
-    if (method === 'upi') {
-      upiBtn.classList.add('active');
-      upiBtn.style.borderColor = 'var(--accent-gold)';
-      upiBtn.style.background = 'rgba(212, 175, 55, 0.08)';
-      upiBtn.style.color = 'var(--accent-gold)';
-
-      cashBtn.classList.remove('active');
-      cashBtn.style.borderColor = 'var(--border-subtle)';
-      cashBtn.style.background = 'var(--bg-secondary)';
-      cashBtn.style.color = 'inherit';
-
-      // Calculate total and display QR code directly in the drawer
-      const totalPrice = cart.reduce((acc, item) => acc + (item.price * item.qty), 0);
-      const upiUrl = `upi://pay?pa=amruthbar@ybl&pn=Amruth%20Bar%20and%20Restaurant&am=${totalPrice}&cu=INR&tn=Table%20${tableNumber}%20Order`;
-      const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(upiUrl)}&color=0a0a0c`;
-
-      const qrImg = document.getElementById('drawer-upi-qr');
-      const qrAmount = document.getElementById('drawer-upi-amount');
-      if (qrImg) qrImg.src = qrApiUrl;
-      if (qrAmount) qrAmount.textContent = totalPrice;
-      if (qrContainer) qrContainer.style.display = 'block';
-    } else {
-      cashBtn.classList.add('active');
-      cashBtn.style.borderColor = 'var(--accent-gold)';
-      cashBtn.style.background = 'rgba(212, 175, 55, 0.08)';
-      cashBtn.style.color = 'var(--accent-gold)';
-
-      upiBtn.classList.remove('active');
-      upiBtn.style.borderColor = 'var(--border-subtle)';
-      upiBtn.style.background = 'var(--bg-secondary)';
-      upiBtn.style.color = 'inherit';
-
-      if (qrContainer) qrContainer.style.display = 'none';
-    }
+  if (cashBtn) {
+    cashBtn.classList.add('active');
+    cashBtn.style.borderColor = 'var(--accent-gold)';
+    cashBtn.style.background = 'rgba(212, 175, 55, 0.08)';
+    cashBtn.style.color = 'var(--accent-gold)';
   }
 };
 
@@ -369,12 +336,30 @@ function placeOrder() {
     total: totalPrice,
     time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     status: 'pending',
-    paymentMethod: selectedPaymentMethod,
-    paymentStatus: selectedPaymentMethod === 'upi' ? 'paid' : 'unpaid'
+    paymentMethod: 'cash',
+    paymentStatus: 'unpaid'
   };
 
-  // Submit order directly since QR payment is done inline
   submitOrderToServer(order);
+}
+
+function saveOrderLocally(order) {
+  try {
+    const stored = JSON.parse(localStorage.getItem('amruth_offline_orders') || '[]');
+    stored.push(order);
+    localStorage.setItem('amruth_offline_orders', JSON.stringify(stored));
+  } catch (err) {
+    console.error('Error saving order locally:', err);
+  }
+}
+
+function handleOrderSuccess(order, fallback = false) {
+  cart = [];
+  saveCartToSession();
+  renderMenu();
+  updateCartUI();
+  closeCartDrawer();
+  showSuccessModal(order.id, fallback);
 }
 
 function submitOrderToServer(order) {
@@ -384,32 +369,30 @@ function submitOrderToServer(order) {
     btn.textContent = 'Sending Order...';
   }
 
-  fetch('/api/orders', {
+  fetch(apiUrl('/api/orders'), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
     },
     body: JSON.stringify(order)
   })
-    .then(res => res.json())
+    .then(res => {
+      if (!res.ok) {
+        throw new Error(`Server responded with status ${res.status}`);
+      }
+      return res.json();
+    })
     .then(data => {
       if (data.success) {
-        // Clear cart
-        cart = [];
-        saveCartToSession();
-        renderMenu();
-        updateCartUI();
-        closeCartDrawer();
-
-        // Success feedback
-        showSuccessModal(order.id);
+        handleOrderSuccess(order);
       } else {
-        alert('Order failed to send. Please call a waiter.');
+        throw new Error('Server did not accept the order');
       }
     })
     .catch(err => {
-      console.error('Failed to submit order:', err);
-      alert('Server unreachable. Please check your network connection.');
+      console.warn('Order submission fallback:', err);
+      saveOrderLocally(order);
+      handleOrderSuccess(order, true);
     })
     .finally(() => {
       if (btn) {
@@ -422,7 +405,7 @@ function submitOrderToServer(order) {
     });
 }
 
-function showSuccessModal(orderId) {
+function showSuccessModal(orderId, fallback = false) {
   // Create modular modal
   const modal = document.createElement('div');
   modal.className = 'overlay active';
@@ -451,6 +434,7 @@ function showSuccessModal(orderId) {
     <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.5;">
       Your order has been sent to the kitchen for Table <strong style="color: var(--accent-gold);">${tableNumber}</strong>. It will be served shortly!
     </p>
+    ${fallback ? `<p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px; line-height: 1.4;">The order was saved locally because the server was unavailable. Kitchen staff can confirm it from this device.</p>` : ''}
     <button id="btn-success-close" class="btn-add" style="margin: 0 auto; padding: 12px 30px;">Great, Thanks</button>
   `;
 

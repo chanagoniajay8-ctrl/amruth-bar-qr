@@ -360,6 +360,15 @@ function handleOrderSuccess(order, fallback = false) {
   updateCartUI();
   closeCartDrawer();
   showSuccessModal(order.id, fallback);
+  broadcastOrderUpdate(order, fallback);
+}
+
+function broadcastOrderUpdate(order, fallback = false) {
+  try {
+    orderChannel.postMessage({ type: 'orderPlaced', order, fallback });
+  } catch (err) {
+    console.warn('Unable to broadcast new order event:', err);
+  }
 }
 
 function submitOrderToServer(order) {

@@ -6,6 +6,12 @@ let audioContext = null;
 
 // Initialize Broadcast Channel (fallback/local use)
 const orderChannel = new BroadcastChannel('amruth_bar_orders');
+orderChannel.addEventListener('message', event => {
+  if (event.data && event.data.type === 'orderPlaced') {
+    console.info('Received new order broadcast, refreshing dashboard');
+    loadOrders();
+  }
+});
 
 function loadLocalOrders() {
   try {
@@ -46,17 +52,17 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(loadOrders, 2000);
 });
 
-// Load orders from local JSON first, then fall back to the backend API
+// Load orders from backend API first, then fall back to local static or offline data
 function loadOrders() {
   const localOrders = loadLocalOrders();
 
-  fetch('./orders.json', { cache: 'no-store' })
+  fetch(apiUrl('/api/orders'), { cache: 'no-store' })
     .then(res => {
-      if (!res.ok) throw new Error('Local orders file unavailable');
+      if (!res.ok) throw new Error('Server orders unavailable');
       return res.json();
     })
-    .then(staticOrders => {
-      const mergedOrders = mergeOrders(staticOrders, localOrders);
+    .then(serverOrders => {
+      const mergedOrders = mergeOrders(serverOrders, localOrders);
       const hasNewPending = mergedOrders.some(newOrder => {
         return newOrder.status === 'pending' && !orders.some(o => o.id === newOrder.id);
       });
@@ -69,28 +75,21 @@ function loadOrders() {
         playOrderChime();
       }
     })
-    .catch(() => {
-      fetch(apiUrl('/api/orders'))
+    .catch(err => {
+      console.warn('Backend orders fetch failed, falling back to static/offline orders:', err);
+
+      fetch('./orders.json', { cache: 'no-store' })
         .then(res => {
-          if (!res.ok) throw new Error('Server orders unavailable');
+          if (!res.ok) throw new Error('Local orders file unavailable');
           return res.json();
         })
-        .then(serverOrders => {
-          const mergedOrders = mergeOrders(serverOrders, localOrders);
-          const hasNewPending = mergedOrders.some(newOrder => {
-            return newOrder.status === 'pending' && !orders.some(o => o.id === newOrder.id);
-          });
-
+        .then(staticOrders => {
+          const mergedOrders = mergeOrders(staticOrders, localOrders);
           orders = mergedOrders;
           calculateStats();
           renderOrders();
-
-          if (hasNewPending) {
-            playOrderChime();
-          }
         })
-        .catch(err => {
-          console.error('Failed to load orders from server:', err);
+        .catch(() => {
           orders = localOrders;
           calculateStats();
           renderOrders();
